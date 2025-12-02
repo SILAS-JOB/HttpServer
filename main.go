@@ -1,7 +1,7 @@
 package main
 
 import (
-	"HttpServer/app"
+	"HttpServer/internal/app"
 	"fmt"
 	"net/http"
 	"time"
