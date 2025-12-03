@@ -2,14 +2,14 @@ package main
 
 import (
 	"HttpServer/internal/app"
+	"HttpServer/internal/routes"
+	"flag"
 	"fmt"
 	"net/http"
 	"time"
-	"flag"
 )
 
 func main() {
-
 
 	var port int
 	flag.IntVar(&port, "port", 8080, "go backend server port")
@@ -20,25 +20,19 @@ func main() {
 		panic(err)
 	}
 
-
-
-	http.HandleFunc("/health", HealthCheck)
+	r := routes.SetupRoutes(app)
 	server := &http.Server{
-		Addr: fmt.Sprintf(":%d", port),
-		IdleTimeout: time.Minute,
-		ReadTimeout: 10 * time.Second,
+		Addr:         fmt.Sprintf(":%d", port),
+		Handler:      r,
+		IdleTimeout:  time.Minute,
+		ReadTimeout:  10 * time.Second,
 		WriteTimeout: 30 * time.Second,
 	}
 
 	app.Logger.Printf("We are running on port:%d\n", port)
 
-
 	err = server.ListenAndServe()
 	if err != nil {
 		app.Logger.Fatal(err)
 	}
-}
-
-func HealthCheck(w http.ResponseWriter, r *http.Request) {
-	fmt.Fprint(w, "Status available \n")
 }
